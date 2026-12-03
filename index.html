@@ -325,11 +325,17 @@ function desenharComprador() {
 }
 
 // Liberar = apagar a linha; o comprador continua cadastrado.
+// Muda na tela na hora e só depois grava; o evento ao vivo da própria mudança recarrega tudo em seguida.
 async function mudarEstado(numero, estado) {
+  dados.numeros = estado === 'livre'
+    ? dados.numeros.filter(n => n.numero !== numero)
+    : dados.numeros.map(n => n.numero === numero ? { ...n, estado } : n);
+  desenhar();
   const q = sb.from('numeros');
   const { error } = estado === 'livre' ? await q.delete().eq('numero', numero) : await q.update({ estado }).eq('numero', numero);
-  $('comp-err').textContent = error ? error.message : '';
-  await recarregar(); // grade, painel e comprador redesenhados
+  if (!error) return;
+  await recarregar(); // desfaz na tela: volta o que está no banco
+  $('comp-err').textContent = error.message;
 }
 
 $('limpar').onclick = () => { sel.clear(); desenhar(); };

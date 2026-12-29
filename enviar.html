@@ -3,263 +3,139 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- Sem rede: a página não consegue enviar os dados do backup para lugar nenhum. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<meta name="referrer" content="no-referrer">
-<title>Rifa · Enviar vídeo</title>
+<title>Vídeo da rifa</title>
 <style>
-  :root { color-scheme: light; --fundo:#f3f4f6; --cartao:#fff; --texto:#111827; --suave:#5b6472; --linha:#e5e7eb; --verde:#15803d; --aviso:#92400e; --aviso-fundo:#fef3c7; }
+  :root { color-scheme: light; }
   * { box-sizing:border-box; }
   [hidden] { display:none !important; }
-  body { margin:0; background:var(--fundo); color:var(--texto); font:16px/1.5 system-ui, sans-serif; }
-  main { max-width:720px; margin:0 auto; padding:24px 16px 64px; }
-  h1 { font-size:24px; margin:0 0 4px; }
-  h2 { font-size:17px; margin:0 0 12px; }
+  body { margin:0; background:#f3f4f6; color:#111827; font:20px/1.45 system-ui, sans-serif; }
+  main { max-width:560px; margin:0 auto; padding:24px 16px 48px; }
   p { margin:0 0 12px; }
-  .suave { color:var(--suave); font-size:14px; }
-  .cartao { background:var(--cartao); border:1px solid var(--linha); border-radius:12px; padding:16px; margin-top:16px; }
-  label { display:block; font-weight:600; margin:12px 0 4px; }
-  label.opcao { display:flex; gap:8px; align-items:center; font-weight:400; }
-  input[type=url], input[type=search], textarea, select { width:100%; font:inherit; color:inherit; background:#fff; border:1px solid #9ca3af; border-radius:8px; padding:9px 11px; }
-  textarea { min-height:120px; resize:vertical; }
+  #conta { font-weight:600; }
+  progress { width:100%; height:14px; accent-color:#15803d; }
+  .cartao { background:#fff; border:1px solid #e5e7eb; border-radius:16px; padding:24px 20px; margin-top:16px; text-align:center; }
+  #nome { font-size:32px; font-weight:700; line-height:1.2; margin:0 0 4px; overflow-wrap:anywhere; }
+  .suave { color:#4b5563; font-size:17px; }
+  .enviar { display:block; width:100%; font:inherit; font-size:26px; font-weight:700; border:0; border-radius:14px; padding:20px; margin-top:20px; background:#15803d; color:#fff; text-decoration:none; cursor:pointer; }
+  .link { font:inherit; font-size:17px; background:none; border:0; color:#1d4ed8; text-decoration:underline; padding:12px; cursor:pointer; }
+  input { width:100%; font:inherit; padding:12px; border:1px solid #6b7280; border-radius:10px; }
+  label { display:block; font-weight:600; margin-bottom:6px; }
   :focus-visible { outline:3px solid #60a5fa; outline-offset:2px; }
-  .previa { white-space:pre-wrap; overflow-wrap:anywhere; background:#dcfce7; border-radius:10px; padding:10px 12px; }
-  .aviso { color:var(--aviso); background:var(--aviso-fundo); border-radius:8px; padding:10px 12px; }
-  progress { width:100%; height:10px; accent-color:var(--verde); }
-  ul { list-style:none; margin:12px 0 0; padding:0; }
-  li { display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center; padding:12px 0; border-top:1px solid var(--linha); }
-  .quem { flex:1 1 220px; min-width:0; overflow-wrap:anywhere; }
-  .etiqueta { font-size:12px; font-weight:600; border-radius:6px; padding:2px 7px; margin-left:4px; background:var(--aviso-fundo); color:var(--aviso); }
-  .botao { font:inherit; font-weight:600; border:1px solid var(--verde); border-radius:8px; padding:8px 16px; background:var(--verde); color:#fff; text-decoration:none; cursor:pointer; }
-  .botao.claro { background:#fff; color:var(--verde); }
-  .botao[aria-disabled=true] { background:#e5e7eb; border-color:#e5e7eb; color:#5b6472; cursor:not-allowed; }
-  .feito .quem { color:var(--suave); }
 </style>
 </head>
 <body>
 <main>
-  <h1>Enviar o vídeo do sorteio</h1>
-  <p class="suave">Os dados ficam só neste aparelho. Nada é enviado sem você apertar enviar no WhatsApp.</p>
+  <p id="tela-carregando" class="suave">Carregando…</p>
 
-  <section class="cartao">
-    <h2>1. Backup da rifa</h2>
-    <p class="suave">No site da rifa, toque em ⚙️ e baixe o backup. Escolha aqui o arquivo rifa-AAAA-MM-DD.json.</p>
-    <input type="file" id="arquivo" accept=".json,application/json" aria-label="Arquivo de backup da rifa">
-    <p class="aviso" id="erro" role="alert" style="margin:12px 0 0" hidden></p>
+  <section class="cartao" id="tela-aviso" role="alert" hidden>
+    <p id="aviso"></p>
+    <a class="enviar" id="aviso-link" href="./">Ir para o site da rifa</a>
   </section>
 
-  <section class="cartao">
-    <h2>2. Mensagem</h2>
-    <label for="video">Link do vídeo</label>
-    <input type="url" id="video" placeholder="https://..." autocomplete="off">
-    <label for="texto">Texto</label>
-    <textarea id="texto"></textarea>
-    <p class="suave">A página troca {nome}, {primeiro_nome}, {numeros}, {resultado} (prêmios e números ganhadores) e {video} pelos dados de cada pessoa.</p>
-    <label for="abrir">Abrir a conversa em</label>
-    <select id="abrir">
-      <option value="web">Navegador (WhatsApp Web ou celular)</option>
-      <option value="app">Aplicativo do WhatsApp neste computador</option>
-    </select>
-    <div id="bloco-previa" hidden>
-      <p id="previa-titulo" style="font-weight:600; margin:12px 0 4px"></p>
-      <div class="previa" id="previa"></div>
+  <form class="cartao" id="tela-video" hidden>
+    <label for="video">Cole aqui o link do vídeo</label>
+    <input id="video" type="url" placeholder="https://..." autocomplete="off" required pattern="https://.+">
+    <button class="enviar">Começar</button>
+  </form>
+
+  <section id="tela-envio" hidden>
+    <p id="conta" role="status"></p>
+    <progress id="barra" aria-label="Pessoas que já receberam"></progress>
+    <div class="cartao">
+      <p id="nome"></p>
+      <p class="suave" id="numeros"></p>
+      <a class="enviar" id="enviar">Enviar</a>
     </div>
+    <p class="suave" style="margin-top:16px">O WhatsApp abre com a mensagem pronta. Aperte enviar lá e volte aqui para a próxima pessoa.</p>
   </section>
 
-  <section class="cartao" id="bloco-lista" hidden>
-    <h2>3. Enviar</h2>
-    <p class="aviso" id="pendencia" hidden></p>
-    <p id="contagem" role="status"></p>
-    <progress id="progresso" aria-label="Mensagens enviadas"></progress>
-    <label class="opcao"><input type="checkbox" id="so-faltam"> Mostrar só quem falta</label>
-    <label class="opcao"><input type="checkbox" id="reservas"> <span id="reservas-rotulo"></span></label>
-    <input type="search" id="busca" placeholder="Buscar por nome ou número" aria-label="Buscar por nome ou número" style="margin-top:12px">
-    <ul id="lista"></ul>
+  <section class="cartao" id="tela-fim" hidden>
+    <p id="nome-fim" style="font-size:32px; font-weight:700">Pronto! 🎉</p>
+    <p>Todo mundo já recebeu.</p>
   </section>
+
+  <p style="text-align:center">
+    <button class="link" id="voltar" hidden>Voltar para a pessoa anterior</button><br>
+    <button class="link" id="trocar" hidden>Trocar o link do vídeo</button>
+  </p>
 </main>
-<script>
-'use strict';
-const $ = id => document.getElementById(id);
-const TEXTO_PADRAO = 'Oi {nome}! O sorteio da rifa já aconteceu 🎉\n{numeros}.\nVeja o vídeo: {video}\nObrigado por participar!';
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm';
+import { destinatarios, mensagemVideo, linkWhatsApp } from './rifa.js';
 
-// localStorage guarda só texto, link e os ids já enviados: nomes e telefones não ficam salvos.
-const ler = (chave, padrao) => { try { return JSON.parse(localStorage.getItem(chave)) ?? padrao; } catch { return padrao; } };
-const gravar = (chave, valor) => { try { localStorage.setItem(chave, JSON.stringify(valor)); } catch { mostrarErro('O navegador não deixou salvar o progresso. Não feche a página até terminar.'); } };
+// As mesmas do index.html. Mesmo endereço, mesma sessão: quem entrou no site da rifa já está dentro aqui.
+const SUPABASE_URL = 'https://fdibohxpiysxgxgaqxsv.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_UvCdsSgIVe0csS-KYMHorQ_AR-S7g-F';
+const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+const $ = id => document.getElementById(id);
+const ler = k => { try { return localStorage.getItem(k); } catch { return null; } };
+const gravar = (k, v) => { try { localStorage.setItem(k, v); } catch { /* sem armazenamento: vale até fechar a página */ } };
+const celular = /Android|iPhone|iPad/i.test(navigator.userAgent);
 
 let pessoas = [];
-let resultado = '';
-let chaveEnvio = '';
-let enviados = {}; // id do comprador -> data/hora em que a conversa foi aberta
+let vez = 0; // posição de quem é a vez
+let chaveVez; // um progresso por sorteio, guardado neste aparelho
+let video = ler('rifa-video') ?? '';
 
-function mostrarErro(texto) { $('erro').textContent = texto; $('erro').hidden = !texto; }
-
-const juntar = ns => ns.length < 2 ? ns.join('') : `${ns.slice(0, -1).join(', ')} e ${ns.at(-1)}`;
-const semAcento = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-
-function montar(backup) {
-  const { compradores, numeros, ganhadores } = backup ?? {};
-  if (![compradores, numeros, ganhadores].every(Array.isArray)) throw new Error('formato');
-  const rifa = Array.isArray(backup.rifa) ? backup.rifa[0] : backup.rifa;
-  const premiados = new Set(ganhadores.map(g => g.numero));
-  const porDono = new Map();
-  for (const n of numeros) {
-    if (!porDono.has(n.comprador_id)) porDono.set(n.comprador_id, []);
-    porDono.get(n.comprador_id).push(n);
-  }
-  const lista = compradores.filter(c => porDono.has(c.id)).map(c => {
-    const meus = porDono.get(c.id);
-    const pagos = meus.filter(n => n.estado === 'pago');
-    // Quem pagou vê só os números pagos: são os que concorreram.
-    const ns = (pagos.length ? pagos : meus).map(n => n.numero).sort((a, b) => a - b);
-    return { id: c.id, nome: String(c.nome).trim(), telefone: String(c.telefone).replace(/\D/g, ''),
-      numeros: ns, pagou: pagos.length > 0, ganhou: ns.some(n => premiados.has(n)) };
-  }).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
-  const res = [...ganhadores].sort((a, b) => a.posicao - b.posicao)
-    .map(g => `${g.posicao}º prêmio (${rifa?.premios?.[g.posicao - 1] ?? '?'}): nº ${g.numero}`).join('\n');
-  // Cada sorteio tem seu próprio progresso.
-  const chave = 'rifa-envio:' + (ganhadores.map(g => g.sorteado_em).sort()[0] ?? 'sem-sorteio');
-  return { lista, res, chave, sorteada: ganhadores.length > 0 };
+function avisar(texto) {
+  $('tela-carregando').hidden = true;
+  $('aviso').textContent = texto;
+  $('tela-aviso').hidden = false;
 }
 
-function mensagem(p) {
-  const valores = {
-    nome: p.nome,
-    primeiro_nome: p.nome.split(/\s+/)[0],
-    numeros: `${p.numeros.length === 1 ? 'Seu número' : 'Seus números'}: ${juntar(p.numeros)}`,
-    resultado,
-    video: $('video').value.trim(),
-  };
-  return $('texto').value.replace(/\{(\w+)\}/g, (tudo, k) => Object.hasOwn(valores, k) ? valores[k] : tudo);
-}
-
-function link(p) {
-  const texto = encodeURIComponent(mensagem(p));
-  return $('abrir').value === 'app'
-    ? `whatsapp://send?phone=${p.telefone}&text=${texto}`
-    : `https://wa.me/${p.telefone}?text=${texto}`;
-}
-
-// O que ainda impede o envio, ou '' se está tudo pronto.
-function pendencia() {
-  let url;
-  try { url = new URL($('video').value.trim()); } catch { /* vazio ou inválido */ }
-  if (url?.protocol !== 'https:') return 'Cole o link do vídeo, começando com https://, para liberar os botões.';
-  if (!$('texto').value.includes('{video}')) return 'O texto está sem {video}: a mensagem sairia sem o link.';
-  return '';
+async function carregar() {
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) return avisar('Entre no site da rifa com o e-mail e a senha. Depois toque em "Enviar vídeo do sorteio".');
+  const [numeros, compradores, ganhadores] = await Promise.all([
+    sb.from('numeros').select('numero, estado, comprador_id'),
+    sb.from('compradores').select('id, nome, telefone'),
+    sb.from('ganhadores').select('sorteado_em').order('sorteado_em'),
+  ]);
+  if (numeros.error || compradores.error || ganhadores.error)
+    return avisar('Não consegui carregar a lista. Confira a internet e abra a página de novo.');
+  pessoas = destinatarios(numeros.data, compradores.data);
+  if (!ganhadores.data.length || !pessoas.length) return avisar('Ainda não há sorteio para enviar.');
+  chaveVez = `rifa-envio:${ganhadores.data[0].sorteado_em}`;
+  vez = Math.min(Math.max(Number(ler(chaveVez)) || 0, 0), pessoas.length);
+  $('tela-carregando').hidden = true;
+  desenhar();
 }
 
 function desenhar() {
-  const alvo = pessoas.filter(p => p.pagou || $('reservas').checked);
-  const falta = pendencia();
-  const exemplo = alvo.find(p => !enviados[p.id]) ?? alvo[0];
-  $('bloco-previa').hidden = !exemplo;
-  if (exemplo) {
-    $('previa-titulo').textContent = `Como fica para ${exemplo.nome}`;
-    $('previa').textContent = mensagem(exemplo);
-  }
-  $('bloco-lista').hidden = !pessoas.length;
-  $('pendencia').textContent = falta;
-  $('pendencia').hidden = !falta;
-  const feitos = alvo.filter(p => enviados[p.id]).length;
-  $('contagem').textContent = `${feitos} de ${alvo.length} enviados`;
-  $('progresso').max = alvo.length || 1;
-  $('progresso').value = feitos;
-  const soReserva = pessoas.filter(p => !p.pagou).length;
-  $('reservas').parentElement.hidden = !soReserva;
-  $('reservas-rotulo').textContent = `Incluir quem reservou e não pagou (${soReserva})`;
-
-  const termo = semAcento($('busca').value.trim());
-  const visiveis = alvo.filter(p => (!$('so-faltam').checked || !enviados[p.id])
-    && (!termo || (/^\d+$/.test(termo) ? p.numeros.includes(Number(termo)) : semAcento(p.nome).includes(termo))));
-  $('lista').replaceChildren(...visiveis.map(p => linha(p, !falta)));
-  if (!visiveis.length) {
-    const li = document.createElement('li');
-    li.textContent = termo ? 'Ninguém encontrado nessa busca.' : 'Todos já receberam.';
-    $('lista').append(li);
-  }
+  const p = pessoas[vez];
+  $('tela-video').hidden = !!video;
+  $('tela-envio').hidden = !video || !p;
+  $('tela-fim').hidden = !video || !!p;
+  $('voltar').hidden = !video || vez === 0;
+  $('trocar').hidden = !video || !p;
+  if (!video || !p) return;
+  $('conta').textContent = `Pessoa ${vez + 1} de ${pessoas.length}`;
+  $('barra').max = pessoas.length;
+  $('barra').value = vez;
+  $('nome').textContent = p.nome;
+  $('numeros').textContent = `Nº ${p.numeros.join(', ')}`;
+  const texto = mensagemVideo(p.numeros, video);
+  // No celular o wa.me abre o aplicativo e esta página fica onde está; no computador vai direto ao WhatsApp Web.
+  $('enviar').href = celular ? linkWhatsApp(p.telefone, texto)
+    : `https://web.whatsapp.com/send?phone=${p.telefone}&text=${encodeURIComponent(texto)}`;
+  if (!celular) { $('enviar').target = '_blank'; $('enviar').rel = 'noopener'; }
 }
 
-function linha(p, liberado) {
-  const li = document.createElement('li');
-  const quem = document.createElement('div');
-  quem.className = 'quem';
-  const nome = document.createElement('strong');
-  nome.textContent = p.nome;
-  quem.append(nome);
-  for (const [vale, rotulo] of [[p.ganhou, 'Ganhou'], [!p.pagou, 'Não pagou']]) {
-    if (!vale) continue;
-    const e = document.createElement('span');
-    e.className = 'etiqueta';
-    e.textContent = rotulo;
-    quem.append(' ', e);
-  }
-  const detalhe = document.createElement('div');
-  detalhe.className = 'suave';
-  const quando = enviados[p.id];
-  detalhe.textContent = `Nº ${p.numeros.join(', ')}`
-    + (quando ? ` · enviado em ${new Date(quando).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}` : '');
-  quem.append(detalhe);
-  li.append(quem);
-
-  if (quando) {
-    li.className = 'feito';
-    const b = document.createElement('button');
-    b.className = 'botao claro';
-    b.textContent = 'Desmarcar';
-    b.setAttribute('aria-label', `Desmarcar ${p.nome}`);
-    b.onclick = () => marcar(p, false);
-    li.append(b);
-  } else {
-    const a = document.createElement('a');
-    a.className = 'botao';
-    a.textContent = 'Enviar';
-    a.setAttribute('aria-label', `Enviar para ${p.nome}`);
-    if (liberado) {
-      a.href = link(p);
-      if ($('abrir').value === 'web') { a.target = '_blank'; a.rel = 'noopener noreferrer'; }
-      a.onclick = () => setTimeout(() => marcar(p, true)); // depois do clique, para o link abrir antes de a linha sumir
-    } else a.setAttribute('aria-disabled', 'true');
-    li.append(a);
-  }
-  return li;
-}
-
-function marcar(p, sim) {
-  enviados = ler(chaveEnvio, {}); // relê: a página pode estar aberta em outra aba
-  if (sim) enviados[p.id] = new Date().toISOString(); else delete enviados[p.id];
-  gravar(chaveEnvio, enviados);
-  desenhar();
-}
-
-$('arquivo').onchange = async e => {
-  const arquivo = e.target.files[0];
-  if (!arquivo) return;
-  mostrarErro('');
-  pessoas = [];
-  try {
-    const r = montar(JSON.parse(await arquivo.text()));
-    pessoas = r.lista;
-    resultado = r.res;
-    chaveEnvio = r.chave;
-    enviados = ler(chaveEnvio, {});
-    if (!pessoas.length) mostrarErro('Este backup não tem nenhum comprador com número.');
-    else if (!r.sorteada) mostrarErro('Este backup foi baixado antes do sorteio. Baixe um novo no site da rifa para ter a lista final.');
-  } catch {
-    mostrarErro('Não consegui ler este arquivo. Escolha o backup .json baixado no site da rifa.');
-  }
-  desenhar();
+let travado = false; // toque duplo não pula ninguém
+$('enviar').onclick = e => {
+  if (travado) return e.preventDefault();
+  travado = true;
+  vez++;
+  gravar(chaveVez, vez); // já: o celular pode descartar a página enquanto o WhatsApp está aberto
+  setTimeout(desenhar); // depois do clique, para o link abrir com a pessoa certa
+  setTimeout(() => { travado = false; }, 1000);
 };
+$('voltar').onclick = () => { vez--; gravar(chaveVez, vez); desenhar(); };
+$('trocar').onclick = () => { $('video').value = video; video = ''; desenhar(); };
+$('tela-video').onsubmit = e => { e.preventDefault(); video = $('video').value.trim(); gravar('rifa-video', video); desenhar(); };
 
-const salvo = ler('rifa-envio:mensagem', {});
-$('video').value = salvo.video ?? '';
-$('texto').value = salvo.texto ?? TEXTO_PADRAO;
-$('abrir').value = salvo.abrir ?? 'web';
-for (const id of ['video', 'texto', 'abrir'])
-  $(id).addEventListener('input', () => {
-    gravar('rifa-envio:mensagem', { video: $('video').value, texto: $('texto').value, abrir: $('abrir').value });
-    desenhar();
-  });
-for (const id of ['so-faltam', 'reservas', 'busca']) $(id).addEventListener('input', desenhar);
+carregar().catch(() => avisar('Não consegui carregar a lista. Confira a internet e abra a página de novo.'));
 </script>
 </body>
 </html>

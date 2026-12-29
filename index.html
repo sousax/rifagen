@@ -76,6 +76,7 @@
     <section id="bloco-ganhadores" hidden>
       <h2>Ganhadores</h2>
       <ul id="ganhadores"></ul>
+      <a class="wa" id="enviar-video" href="enviar.html" style="margin:0 0 12px" hidden>Enviar vídeo do sorteio</a>
     </section>
     <div class="row cards">
       <div><div class="mut">Arrecadado</div><div class="money" id="arrecadado"></div></div>
@@ -245,6 +246,7 @@ function desenharSorteio() {
   const pendentes = premiosPendentes(rifa.premios, ganhadores);
   const possivel = podeSortear(rifa.premios, numeros, ganhadores);
   const livres = concorrentes(numeros, ganhadores).length; // pagos que ainda não ganharam
+  $('enviar-video').hidden = pendentes.length > 0; // só depois do último prêmio
   $('sortear').hidden = !possivel;
   if (possivel) $('sortear').textContent = `Sortear ${nomePremio(pendentes[0])}`;
   $('sorteio-aviso').hidden = !pendentes.length || possivel;

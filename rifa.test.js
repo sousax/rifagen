@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { grade, totais, normalizarTelefone, nomeBackup, validarConfiguracao, escondidos, linkWhatsApp, mensagemCobranca,
-  premiosPendentes, concorrentes, podeSortear, sortear, mensagemGanhador } from './rifa.js';
+  premiosPendentes, concorrentes, podeSortear, sortear, mensagemGanhador,
+  comNove, destinatarios, mensagemVideo } from './rifa.js';
 
 test('grade lista 1..total; sem linha é livre, com linha usa o estado dela', () => {
   const numeros = [
@@ -173,4 +174,35 @@ test('escondidos: filtro esconde os outros estados e combina com a busca', () =>
   assert.deepEqual(dim('', 'reservado'), [1, 3, 4]);
   assert.deepEqual(dim('', 'pago'), [2, 4]);
   assert.deepEqual(dim('ana', 'pago'), [2, 3, 4]);
+});
+
+test('comNove acrescenta o 9 só em celular cadastrado sem ele', () => {
+  assert.equal(comNove('558187654321'), '5581987654321');
+  assert.equal(comNove('5511987654321'), '5511987654321');
+  assert.equal(comNove('551133334444'), '551133334444'); // fixo
+});
+
+test('destinatarios: só quem tem número pago, por nome, com os pagos em ordem', () => {
+  const compradores = [
+    { id: 1, nome: 'Zeca', telefone: '5511987654321' },
+    { id: 2, nome: 'Élio', telefone: '558187654321' },
+    { id: 3, nome: 'Só reservou', telefone: '5511911112222' },
+    { id: 4, nome: 'Sem número', telefone: '5511911113333' },
+  ];
+  const numeros = [
+    { numero: 12, estado: 'pago', comprador_id: 1 },
+    { numero: 3, estado: 'pago', comprador_id: 1 },
+    { numero: 5, estado: 'reservado', comprador_id: 1 },
+    { numero: 7, estado: 'pago', comprador_id: 2 },
+    { numero: 8, estado: 'reservado', comprador_id: 3 },
+  ];
+  assert.deepEqual(destinatarios(numeros, compradores), [
+    { nome: 'Élio', telefone: '5581987654321', numeros: [7] },
+    { nome: 'Zeca', telefone: '5511987654321', numeros: [3, 12] },
+  ]);
+});
+
+test('mensagemVideo lista os números e o link', () => {
+  assert.match(mensagemVideo([7], 'https://v.co/x'), /\nSeu número: 7\.\nVeja o vídeo do sorteio: https:\/\/v\.co\/x\n/);
+  assert.match(mensagemVideo([3, 7, 12], 'https://v.co/x'), /\nSeus números: 3, 7 e 12\.\n/);
 });

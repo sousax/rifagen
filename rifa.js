@@ -100,3 +100,25 @@ export function escondidos(total, numeros, compradores, termo, filtro) {
     .filter(({ numero, estado }) => (filtro !== 'todos' && filtro !== estado) || (q && numero !== num && !batem.has(dono.get(numero))))
     .map(n => n.numero));
 }
+
+// Celular antigo, cadastrado sem o 9 (55 + DDD + 8 dígitos começando em 6-9), ganha o 9. Fixo não muda.
+export function comNove(telefone) {
+  return telefone.replace(/^(55\d\d)([6-9]\d{7})$/, (_, ddd, resto) => `${ddd}9${resto}`);
+}
+
+// Quem recebe o vídeo do sorteio: compradores com número pago, por nome, com os números em ordem.
+export function destinatarios(numeros, compradores) {
+  const pagos = new Map();
+  for (const n of numeros)
+    if (n.estado === 'pago') pagos.set(n.comprador_id, [...(pagos.get(n.comprador_id) ?? []), n.numero]);
+  return compradores.filter(c => pagos.has(c.id))
+    .map(c => ({ nome: c.nome, telefone: comNove(c.telefone), numeros: pagos.get(c.id).sort((a, b) => a - b) }))
+    .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+}
+
+// Mensagem com o vídeo. Sem o nome: o cadastro tem anotações ("Esposa Fábio") que ficariam estranhas.
+export function mensagemVideo(numeros, video) {
+  const lista = numeros.length === 1 ? `Seu número: ${numeros[0]}`
+    : `Seus números: ${numeros.slice(0, -1).join(', ')} e ${numeros.at(-1)}`;
+  return `Oi! O sorteio da nossa rifa já aconteceu 🎉\n${lista}.\nVeja o vídeo do sorteio: ${video}\nMuito obrigada por participar!`;
+}

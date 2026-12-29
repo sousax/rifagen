@@ -5,6 +5,7 @@ Site da rifa familiar: página estática (`index.html`) + Supabase. Termos em [G
 | Arquivo | O que é |
 |---|---|
 | `index.html` | A página. `supabase-js` via CDN, sem build. |
+| `enviar.html` | Envio do vídeo do sorteio pelo WhatsApp, comprador por comprador, a partir do backup (⚙️). Sem rede e sem login. |
 | `rifa.js` | Módulo de domínio puro (sem DOM, sem Supabase). |
 | `rifa.test.js` | Testes do domínio: `node --test` (Node 22+, sem dependências). |
 | `schema.sql` | Schema + RLS. Roda uma vez no Supabase. |
